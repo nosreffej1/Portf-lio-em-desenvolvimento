@@ -1,45 +1,66 @@
 // ano no rodapé
-document.getElementById("year").textContent = new Date().getFullYear();
-
-// header ganha borda ao rolar
-const header = document.querySelector(".site-header");
-const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 12);
-onScroll();
-window.addEventListener("scroll", onScroll, { passive: true });
-
-// revelação suave dos blocos ao entrar na tela
-const reveals = document.querySelectorAll(".reveal");
-if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
-  );
-  reveals.forEach((el) => io.observe(el));
-} else {
-  reveals.forEach((el) => el.classList.add("in"));
-}
+document.getElementById("ano").textContent = new Date().getFullYear();
 
 // menu mobile
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".primary-nav");
+
 if (toggle && nav) {
   const setOpen = (open) => {
     nav.classList.toggle("open", open);
-    toggle.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("menu-locked", open);
+    toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    document.body.classList.toggle("menu-open", open);
   };
-  toggle.addEventListener("click", () =>
-    setOpen(toggle.getAttribute("aria-expanded") !== "true"),
-  );
-  nav
-    .querySelectorAll("a")
-    .forEach((a) => a.addEventListener("click", () => setOpen(false)));
+
+  toggle.addEventListener("click", () => {
+    setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  nav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setOpen(false));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setOpen(false);
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 960) setOpen(false);
+  });
+}
+
+// formulário de contato: monta a mensagem e abre o WhatsApp
+const form = document.getElementById("form-contato");
+
+if (form) {
+  const erro = document.getElementById("form-erro");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const nome = form.nome.value.trim();
+    const tipo = form.tipo.value;
+    const mensagem = form.mensagem.value.trim();
+
+    if (!nome || !mensagem) {
+      erro.hidden = false;
+      (!nome ? form.nome : form.mensagem).focus();
+      return;
+    }
+
+    erro.hidden = true;
+
+    const texto =
+      `Olá Jefferson, vim pelo seu site.\n\n` +
+      `Nome: ${nome}\n` +
+      `Tipo de projeto: ${tipo}\n\n` +
+      `${mensagem}`;
+
+    window.open(
+      `https://wa.me/5561996885766?text=${encodeURIComponent(texto)}`,
+      "_blank",
+      "noopener",
+    );
+  });
 }
