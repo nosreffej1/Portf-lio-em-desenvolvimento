@@ -58,7 +58,7 @@ if (form) {
       `${mensagem}`;
 
     window.open(
-      `https://wa.me/5561996885766?text=${encodeURIComponent(texto)}`,
+      `https://wa.me/5561993385041?text=${encodeURIComponent(texto)}`,
       "_blank",
       "noopener",
     );
